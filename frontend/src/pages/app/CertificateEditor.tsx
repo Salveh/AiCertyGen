@@ -871,6 +871,36 @@ const CertificateEditor: React.FC = () => {
     }
   };
 
+  // 🟢🟢🟢 DELETE IMAGE FUNCTIONALITY 🟢🟢🟢
+  const handleDeleteUpload = async (urlToDelete: string) => {
+    if (!window.confirm("Are you sure you want to delete this uploaded image?")) return;
+
+    // 1. Optimistically update UI
+    setUploadedImages(prev => prev.filter(url => url !== urlToDelete));
+
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+
+    try {
+      // 2. Delete from Supabase Table
+      const { error } = await supabase
+        .from('user_uploads')
+        .delete()
+        .eq('file_url', urlToDelete)
+        .eq('user_id', user.id); // Ensure user owns it
+
+      if (error) {
+        console.error("Error deleting image record:", error);
+        // Revert if failed (optional, but good for UX)
+        // setUploadedImages(prev => [urlToDelete, ...prev]); 
+      } else {
+        console.log("Image deleted successfully from library.");
+      }
+    } catch (err) {
+      console.error("Delete exception:", err);
+    }
+  };
+
   const handleAddImageFromLibrary = (url: string) => {
     if (!currentCertificate) return;
 
@@ -1006,6 +1036,8 @@ const CertificateEditor: React.FC = () => {
         onUploadImage={handleUploadToLibrary}
         onAddImageToCanvas={handleAddImageFromLibrary}
         uploadedImages={uploadedImages}
+        // 🟢🟢🟢 PASS DELETE HANDLER 🟢🟢🟢
+        onDeleteImage={handleDeleteUpload}
       />
 
       <DownloadModal

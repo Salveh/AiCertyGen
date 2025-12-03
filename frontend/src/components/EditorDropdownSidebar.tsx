@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-// 🟢 ADDED: Upload, Type, ImageIcon imports
-import { Sparkles, Wand2, ListPlus, Type, Image as ImageIcon, QrCode, X, Loader2, CheckSquare, Square, Upload } from "lucide-react";
+// 🟢 ADDED: Upload, Type, ImageIcon imports, TRASH2 Added
+import { Sparkles, Wand2, ListPlus, Type, Image as ImageIcon, QrCode, X, Loader2, CheckSquare, Square, Upload, Trash2 } from "lucide-react";
 import { CertificateElement } from "../types/certificate";
 
 interface SidebarItem {
@@ -34,7 +34,10 @@ interface EditorDropdownSidebarProps {
   onAddText?: (options: { text: string; fontSize: number; fontWeight: string; color: string }) => void;
   onUploadImage?: (file: File) => void;        
   onAddImageToCanvas?: (url: string) => void;  
-  uploadedImages?: string[];                  
+  uploadedImages?: string[];   
+  
+  // 🟢 ADDED: Delete Image Prop
+  onDeleteImage?: (url: string) => void;
 }
 
 const SIDEBAR_WIDTH = 80;
@@ -64,7 +67,8 @@ const EditorDropdownSidebar: React.FC<EditorDropdownSidebarProps> = ({
   onAddText,
   onUploadImage,
   onAddImageToCanvas,
-  uploadedImages = []
+  uploadedImages = [],
+  onDeleteImage
 }) => {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -228,9 +232,23 @@ const EditorDropdownSidebar: React.FC<EditorDropdownSidebarProps> = ({
                         onClick={() => onAddImageToCanvas && onAddImageToCanvas(imgUrl)}
                     >
                         <img src={imgUrl} alt="upload" className="w-full h-full object-cover" />
-                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        
+                        {/* 🟢 CLICK TO ADD OVERLAY */}
+                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
                             <span className="text-[10px] text-white bg-black/60 px-2 py-1 rounded">Click to Add</span>
                         </div>
+
+                        {/* 🟢 DELETE BUTTON */}
+                        <button 
+                           onClick={(e) => {
+                             e.stopPropagation();
+                             if(onDeleteImage) onDeleteImage(imgUrl);
+                           }}
+                           className="absolute top-1 right-1 bg-red-600/80 hover:bg-red-600 text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition-all z-10"
+                           title="Delete Image"
+                        >
+                           <Trash2 size={12} />
+                        </button>
                     </div>
                 ))
             ) : (
